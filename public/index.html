@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Attendance Pro | Dashboard</title>
+    <style>
+        :root { --sidebar: #1a1a2e; --bg: #f4f7fe; --accent: #4361ee; --danger: #ef233c; --success: #2ec4b6; }
+        body { font-family: 'Segoe UI', sans-serif; margin: 0; display: flex; height: 100vh; background: var(--bg); overflow: hidden; }
+        
+        /* Sidebar */
+        .sidebar { width: 250px; background: var(--sidebar); color: white; padding: 20px; display: flex; flex-direction: column; }
+        .logo { font-size: 20px; font-weight: bold; margin-bottom: 30px; color: var(--accent); }
+        .nav-item { padding: 15px; cursor: pointer; border-radius: 8px; margin-bottom: 5px; transition: 0.3s; }
+        .nav-item:hover { background: rgba(255,255,255,0.1); }
+        .nav-item.active { background: var(--accent); }
+        .logout-item { margin-top: auto; color: #ff8fa3; }
+
+        /* Content Area */
+        .main-content { flex: 1; padding: 30px; overflow-y: auto; }
+        .view-section { display: none; } 
+        .view-section.active { display: block; }
+
+        /* Cards & UI */
+        .card { background: white; padding: 25px; border-radius: 15px; box-shadow: 0 4px 12px rgba(0,0,0,0.05); margin-bottom: 20px; }
+        table { width: 100%; border-collapse: collapse; }
+        th, td { text-align: left; padding: 12px; border-bottom: 1px solid #eee; }
+        
+        /* Calendar */
+        .calendar-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; max-width: 400px; margin-top: 15px; }
+        .cal-day { padding: 10px; border: 1px solid #eee; text-align: center; border-radius: 4px; background: #fff; }
+        .absent { background: var(--danger) !important; color: white; font-weight: bold; }
+
+        /* Buttons */
+        button { cursor: pointer; padding: 8px 15px; border: none; border-radius: 5px; font-weight: bold; transition: 0.2s; }
+        button:active { transform: scale(0.95); }
+        .btn-p { background: var(--success); color: white; }
+        .btn-a { background: var(--danger); color: white; }
+        .btn-sync { background: var(--accent); color: white; padding: 10px; margin-bottom: 20px; }
+
+        /* Login Screen */
+        #loginView { display: flex; align-items: center; justify-content: center; width: 100%; height: 100vh; background: var(--bg); }
+        .login-box { background: white; padding: 40px; border-radius: 15px; box-shadow: 0 4px 12px rgba(0,0,0,0.08); width: 300px; text-align: center; }
+        .login-box h2 { margin-top: 0; color: var(--sidebar); }
+        .login-box input { width: 100%; padding: 10px; margin: 8px 0; border: 1px solid #ddd; border-radius: 5px; box-sizing: border-box; }
+        .login-box button { width: 100%; background: var(--accent); color: white; padding: 10px; margin-top: 10px; }
+        .login-error { color: var(--danger); font-size: 0.85em; min-height: 18px; margin-top: 8px; }
+
+        .app-shell { display: none; width: 100%; }
+        .app-shell.active { display: flex; }
+    </style>
+</head>
+<body>
+
+    <!-- LOGIN SCREEN -->
+    <div id="loginView">
+        <div class="login-box">
+            <h2>Attendance Pro</h2>
+            <input type="text" id="loginUsername" placeholder="Username">
+            <input type="password" id="loginPassword" placeholder="Password">
+            <button onclick="login()">Log In</button>
+            <div class="login-error" id="loginError"></div>
+        </div>
+    </div>
+
+    <!-- MAIN APP (hidden until logged in) -->
+    <div class="app-shell" id="appShell">
+
+        <div class="sidebar">
+            <div class="logo">Attendance Pro</div>
+            <div class="nav-item active" id="nav-dashboard" onclick="showView('dashboard')">📊 Dashboard</div>
+            <div class="nav-item" id="nav-attendance" onclick="showView('attendance')">📝 Attendance</div>
+            <div class="nav-item" id="nav-reports" onclick="showView('reports')">📈 Reports</div>
+            <div class="nav-item logout-item" onclick="logout()">🚪 Log Out</div>
+        </div>
+
+        <div class="main-content">
+            
+            <div id="dashboard" class="view-section active">
+                <h1>Dashboard Overview</h1>
+
+                <div class="card">
+                    <h2>Check Absentees by Date</h2>
+                    <input type="date" id="absenteeDate">
+                    <button class="btn-sync" style="display:inline-block; margin-bottom:0;" onclick="checkAbsentees()">Check</button>
+                    <ul id="absenteeList" style="margin-top:15px;"></ul>
+                </div>
+
+                <div class="card">
+                    <h2>Class List & Performance</h2>
+                    <button class="btn-sync" onclick="seedDatabase()">🔄 Sync Names (Update to Yugesh & Vara)</button>
+                    <table id="dashTable">
+                        <thead>
+                            <tr><th>ID</th><th>Name</th><th>Absences</th><th>Attendance %</th></tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div id="attendance" class="view-section">
+                <h1>Mark Daily Attendance</h1>
+                <div class="card">
+                    <p>Today's Date: <strong id="currentDate"></strong></p>
+                    <table id="markTable">
+                        <thead>
+                            <tr><th>Name</th><th>Action</th></tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div id="reports" class="view-section">
+                <h1>Student Reports</h1>
+                <div class="card">
+                    <h3 id="calName">Select a student from Dashboard to view History</h3>
+                    <div style="display:flex; align-items:center; gap:15px; margin-bottom:10px;">
+                        <button onclick="prevMonth()">◀ Prev</button>
+                        <strong id="calMonthLabel"></strong>
+                        <button onclick="nextMonth()">Next ▶</button>
+                    </div>
+                    <div class="calendar-grid" id="calendarGrid"></div>
+                    <p style="margin-top:20px; font-size: 0.9em; color: #666;">* Red indicates marked absent.</p>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+<script>
+    const today = new Date().toISOString().split('T')[0];
+    document.getElementById('currentDate').innerText = today;
+
+    // ---------- AUTH ----------
+
+    function checkLoggedIn() {
+        const token = localStorage.getItem('token');
+        if (token) {
+            document.getElementById('loginView').style.display = 'none';
+            document.getElementById('appShell').classList.add('active');
+            loadStudents();
+        }
+    }
+
+    async function login() {
+        const username = document.getElementById('loginUsername').value;
+        const password = document.getElementById('loginPassword').value;
+        const errorBox = document.getElementById('loginError');
+        errorBox.innerText = '';
+
+        try {
+            const res = await fetch('/api/login', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ username, password })
+            });
+            const data = await res.json();
+
+            if (!res.ok) {
+                errorBox.innerText = data.message || 'Login failed';
+                return;
+            }
+
+            localStorage.setItem('token', data.token);
+            document.getElementById('loginView').style.display = 'none';
+            document.getElementById('appShell').classList.add('active');
+            loadStudents();
+        } catch (err) {
+            errorBox.innerText = 'Server not responding.';
+        }
+    }
+
+    function logout() {
+        localStorage.removeItem('token');
+        document.getElementById('appShell').classList.remove('active');
+        document.getElementById('loginView').style.display = 'flex';
+        document.getElementById('loginUsername').value = '';
+        document.getElementById('loginPassword').value = '';
+    }
+
+    async function authFetch(url, options = {}) {
+        const token = localStorage.getItem('token');
+        const headers = { ...(options.headers || {}), Authorization: `Bearer ${token}` };
+        const res = await fetch(url, { ...options, headers });
+
+        if (res.status === 401) {
+            logout();
+            throw new Error('Session expired, please log in again.');
+        }
+        return res;
+    }
+
+    // ---------- APP ----------
+
+    function showView(viewId) {
+        document.querySelectorAll('.view-section').forEach(s => s.classList.remove('active'));
+        document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+        
+        document.getElementById(viewId).classList.add('active');
+        document.getElementById('nav-' + viewId).classList.add('active');
+        
+        if (viewId !== 'reports') loadStudents(); 
+    }
+
+    async function seedDatabase() {
+        try {
+            const res = await fetch('/api/seed', { method: 'POST' });
+            const data = await res.json();
+            alert("Success: " + data.message);
+            loadStudents();
+        } catch (err) {
+            alert("Error: Server not responding.");
+        }
+    }
+
+    async function checkAbsentees() {
+        const date = document.getElementById('absenteeDate').value;
+        const list = document.getElementById('absenteeList');
+        list.innerHTML = '';
+
+        if (!date) { alert('Pick a date first.'); return; }
+
+        try {
+            const res = await authFetch(`/api/absentees?date=${date}`);
+            const absentees = await res.json();
+
+            if (absentees.length === 0) {
+                list.innerHTML = '<li>No absentees on this date 🎉</li>';
+                return;
+            }
+            list.innerHTML = absentees.map(s => `<li>${s.name} (${s.student_id})</li>`).join('');
+        } catch (err) {
+            list.innerHTML = '<li>Error checking absentees.</li>';
+        }
+    }
+
+    async function loadStudents() {
+        try {
+            const res = await authFetch('/api/students');
+            const students = await res.json();
+            
+            const dBody = document.querySelector('#dashTable tbody');
+            dBody.innerHTML = students.map(s => {
+                const pct = (((30 - s.total_absences) / 30) * 100).toFixed(1);
+                const historyJSON = JSON.stringify(s.history);
+                return `<tr>
+                    <td>${s.student_id}</td>
+                    <td><button style="color:blue; background:none; border:none; text-decoration:underline; cursor:pointer; font-weight:bold;" 
+                        onclick='viewReport("${s.name}", ${historyJSON})'>${s.name}</button></td>
+                    <td>${s.total_absences}</td>
+                    <td>${pct}%</td>
+                </tr>`;
+            }).join('');
+
+            const aBody = document.querySelector('#markTable tbody');
+            aBody.innerHTML = students.map(s => `
+                <tr>
+                    <td><strong>${s.name}</strong></td>
+                    <td>
+                        <button class="btn-p" onclick="mark('${s._id}', 'Present')">Present</button>
+                        <button class="btn-a" onclick="mark('${s._id}', 'Absent')">Absent</button>
+                    </td>
+                </tr>
+            `).join('');
+        } catch (err) {
+            console.error("Fetch error:", err);
+        }
+    }
+
+    async function mark(id, status) {
+        await authFetch('/api/attendance', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({ id, status, date: today })
+        });
+        alert(`${status} recorded!`);
+        loadStudents();
+    }
+
+    // ---------- REPORTS CALENDAR ----------
+
+    let currentViewName = null;
+    let currentViewHistory = [];
+    let currentViewMonth = new Date().getMonth();
+    let currentViewYear = new Date().getFullYear();
+
+    const MONTH_NAMES = ["January","February","March","April","May","June",
+                          "July","August","September","October","November","December"];
+
+    function viewReport(name, history) {
+        document.querySelectorAll('.view-section').forEach(s => s.classList.remove('active'));
+        document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+        document.getElementById('reports').classList.add('active');
+        document.getElementById('nav-reports').classList.add('active');
+
+        currentViewName = name;
+        currentViewHistory = history;
+        currentViewMonth = new Date().getMonth();
+        currentViewYear = new Date().getFullYear();
+
+        document.getElementById('calName').innerText = "Absence History: " + name;
+        renderCalendar();
+    }
+
+    function renderCalendar() {
+        document.getElementById('calMonthLabel').innerText =
+            `${MONTH_NAMES[currentViewMonth]} ${currentViewYear}`;
+
+        const daysInMonth = new Date(currentViewYear, currentViewMonth + 1, 0).getDate();
+        const monthStr = (currentViewMonth + 1).toString().padStart(2, '0');
+
+        const grid = document.getElementById('calendarGrid');
+        grid.innerHTML = '';
+
+        for (let i = 1; i <= daysInMonth; i++) {
+            const dayStr = i.toString().padStart(2, '0');
+            const dateToCheck = `${currentViewYear}-${monthStr}-${dayStr}`;
+            const isAbsent = currentViewHistory.includes(dateToCheck);
+            grid.innerHTML += `<div class="cal-day ${isAbsent ? 'absent' : ''}">${i}</div>`;
+        }
+    }
+
+    function prevMonth() {
+        if (!currentViewName) return;
+        currentViewMonth--;
+        if (currentViewMonth < 0) { currentViewMonth = 11; currentViewYear--; }
+        renderCalendar();
+    }
+
+    function nextMonth() {
+        if (!currentViewName) return;
+        currentViewMonth++;
+        if (currentViewMonth > 11) { currentViewMonth = 0; currentViewYear++; }
+        renderCalendar();
+    }
+
+    checkLoggedIn();
+</script>
+</body>
+</html>
