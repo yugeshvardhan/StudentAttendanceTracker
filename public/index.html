@@ -1,340 +1,306 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <title>Attendance Pro | Dashboard</title>
-    <style>
-        :root { --sidebar: #1a1a2e; --bg: #f4f7fe; --accent: #4361ee; --danger: #ef233c; --success: #2ec4b6; }
-        body { font-family: 'Segoe UI', sans-serif; margin: 0; display: flex; height: 100vh; background: var(--bg); overflow: hidden; }
-        
-        /* Sidebar */
-        .sidebar { width: 250px; background: var(--sidebar); color: white; padding: 20px; display: flex; flex-direction: column; }
-        .logo { font-size: 20px; font-weight: bold; margin-bottom: 30px; color: var(--accent); }
-        .nav-item { padding: 15px; cursor: pointer; border-radius: 8px; margin-bottom: 5px; transition: 0.3s; }
-        .nav-item:hover { background: rgba(255,255,255,0.1); }
-        .nav-item.active { background: var(--accent); }
-        .logout-item { margin-top: auto; color: #ff8fa3; }
-
-        /* Content Area */
-        .main-content { flex: 1; padding: 30px; overflow-y: auto; }
-        .view-section { display: none; } 
-        .view-section.active { display: block; }
-
-        /* Cards & UI */
-        .card { background: white; padding: 25px; border-radius: 15px; box-shadow: 0 4px 12px rgba(0,0,0,0.05); margin-bottom: 20px; }
-        table { width: 100%; border-collapse: collapse; }
-        th, td { text-align: left; padding: 12px; border-bottom: 1px solid #eee; }
-        
-        /* Calendar */
-        .calendar-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; max-width: 400px; margin-top: 15px; }
-        .cal-day { padding: 10px; border: 1px solid #eee; text-align: center; border-radius: 4px; background: #fff; }
-        .absent { background: var(--danger) !important; color: white; font-weight: bold; }
-
-        /* Buttons */
-        button { cursor: pointer; padding: 8px 15px; border: none; border-radius: 5px; font-weight: bold; transition: 0.2s; }
-        button:active { transform: scale(0.95); }
-        .btn-p { background: var(--success); color: white; }
-        .btn-a { background: var(--danger); color: white; }
-        .btn-sync { background: var(--accent); color: white; padding: 10px; margin-bottom: 20px; }
-
-        /* Login Screen */
-        #loginView { display: flex; align-items: center; justify-content: center; width: 100%; height: 100vh; background: var(--bg); }
-        .login-box { background: white; padding: 40px; border-radius: 15px; box-shadow: 0 4px 12px rgba(0,0,0,0.08); width: 300px; text-align: center; }
-        .login-box h2 { margin-top: 0; color: var(--sidebar); }
-        .login-box input { width: 100%; padding: 10px; margin: 8px 0; border: 1px solid #ddd; border-radius: 5px; box-sizing: border-box; }
-        .login-box button { width: 100%; background: var(--accent); color: white; padding: 10px; margin-top: 10px; }
-        .login-error { color: var(--danger); font-size: 0.85em; min-height: 18px; margin-top: 8px; }
-
-        .app-shell { display: none; width: 100%; }
-        .app-shell.active { display: flex; }
-    </style>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Student Attendance</title>
+<script crossorigin src="https://unpkg.com/react@18.3.1/umd/react.development.js"></script>
+<script crossorigin src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js"></script>
+<script src="https://unpkg.com/@babel/standalone@7.25.6/babel.min.js"></script>
+<style>
+:root{--bg:#f4f7fe;--card:#fff;--text:#1f2340;--muted:#6b7090;--line:#e8ebf5;--side:#1a1a2e;--accent:#4361ee;--bad:#ef233c;--ok:#2ec4b6;--warn:#f59e0b}
+[data-theme=dark]{--bg:#0f1220;--card:#1a1e33;--text:#e8eaf6;--muted:#9aa0c3;--line:#2a2f4d;--side:#0a0c18}
+*{box-sizing:border-box}
+body{font-family:'Segoe UI',sans-serif;margin:0;background:var(--bg);color:var(--text)}
+#root{height:100vh}
+button,input,select{font:inherit}
+button{cursor:pointer;padding:8px 14px;border:none;border-radius:8px;font-weight:600;background:var(--accent);color:#fff;transition:.15s}
+button:active{transform:scale(.96)}
+button.ghost{background:transparent;color:var(--text);border:1px solid var(--line)}
+button.bad{background:var(--bad)} button.ok{background:var(--ok)}
+input,select{padding:9px 11px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--text)}
+.app{display:flex;height:100vh}
+.side{width:230px;background:var(--side);color:#fff;padding:20px;display:flex;flex-direction:column;gap:4px}
+.logo{font-size:20px;font-weight:700;color:#8fa0ff;margin-bottom:24px}
+.nav{padding:13px;border-radius:10px;cursor:pointer;color:#cfd3f5}
+.nav:hover{background:rgba(255,255,255,.08)} .nav.on{background:var(--accent);color:#fff}
+.spacer{margin-top:auto}
+.main{flex:1;overflow-y:auto;padding:28px}
+.card{background:var(--card);border-radius:16px;padding:22px;margin-bottom:18px;box-shadow:0 4px 14px rgba(0,0,0,.06)}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.grid4{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:14px;margin-bottom:18px}
+.stat{background:var(--card);border-radius:16px;padding:18px;box-shadow:0 4px 14px rgba(0,0,0,.06)}
+.stat b{display:block;font-size:28px;margin-top:4px}.stat span{color:var(--muted);font-size:13px}
+.tablewrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:11px;border-bottom:1px solid var(--line);white-space:nowrap}
+th{color:var(--muted);font-size:13px}
+.bar{display:flex;align-items:center;gap:10px;margin:9px 0}.bar .n{width:110px;overflow:hidden;text-overflow:ellipsis}
+.track{flex:1;background:var(--line);border-radius:99px;height:14px;overflow:hidden}.fill{height:100%;border-radius:99px}
+.good{background:var(--ok)}.warn{background:var(--warn)}.risk{background:var(--bad)}
+.pill{padding:3px 10px;border-radius:99px;font-size:12px;font-weight:700;color:#fff}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;max-width:420px;margin-top:12px}
+.day{padding:9px 0;text-align:center;border-radius:6px;background:var(--bg);font-size:14px}
+.day.a{background:var(--bad);color:#fff;font-weight:700}.day.p{background:var(--ok);color:#fff}
+.insight{border-left:4px solid var(--accent);background:var(--bg);padding:12px 14px;border-radius:8px;margin:10px 0}
+.muted{color:var(--muted)} .link{background:none;color:var(--accent);padding:0;text-decoration:underline}
+.toast{position:fixed;bottom:24px;right:24px;background:var(--text);color:var(--bg);padding:12px 18px;border-radius:10px;z-index:9}
+.login{display:flex;height:100vh;align-items:center;justify-content:center}
+.login .card{width:320px;text-align:center}.login input,.login button{width:100%;margin:6px 0}
+.err{color:var(--bad);min-height:20px;font-size:14px}
+@media(max-width:768px){
+ .app{flex-direction:column-reverse}
+ .side{width:100%;flex-direction:row;padding:6px;overflow-x:auto;gap:2px}
+ .logo,.spacer{display:none}.nav{padding:10px 12px;font-size:13px;white-space:nowrap}
+ .main{padding:16px}
+}
+@media print{.side,.noprint,button,.toast{display:none!important}.app{display:block;height:auto}.main{overflow:visible}.card,.stat{box-shadow:none;border:1px solid #ccc}}
+</style>
 </head>
 <body>
+<div id="root"></div>
+<script type="text/babel">
+const {useState,useEffect,useCallback,useMemo}=React;
+const iso=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const todayLocal=()=>iso(new Date());
+const MONTHS=['January','February','March','April','May','June','July','August','September','October','November','December'];
+const WD=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
 
-    <!-- LOGIN SCREEN -->
-    <div id="loginView">
-        <div class="login-box">
-            <h2>Attendance Pro</h2>
-            <input type="text" id="loginUsername" placeholder="Username">
-            <input type="password" id="loginPassword" placeholder="Password">
-            <button onclick="login()">Log In</button>
-            <div class="login-error" id="loginError"></div>
-        </div>
+/* ---------- API ---------- */
+class AuthError extends Error{}
+async function request(url,opt={},auth=true){
+  const headers={...(opt.headers||{})};
+  if(opt.body)headers['Content-Type']='application/json';
+  if(auth)headers.Authorization='Bearer '+localStorage.getItem('token');
+  const res=await fetch(url,{...opt,headers});
+  if(res.status===401&&auth)throw new AuthError();
+  return res;
+}
+const post=(u,b)=>request(u,{method:'POST',body:JSON.stringify(b)});
+const api={
+  login:(username,password)=>request('/api/login',{method:'POST',body:JSON.stringify({username,password})},false),
+  students:()=>request('/api/students').then(r=>r.json()),
+  absentees:d=>request('/api/absentees?date='+d).then(r=>r.json()),
+  add:(student_id,name)=>post('/api/students',{student_id,name}),
+  del:id=>request('/api/students/'+id,{method:'DELETE'}),
+  mark:(id,status,date)=>post('/api/attendance',{id,status,date}),
+  bulk:(date,records)=>post('/api/attendance/bulk',{date,records}),
+};
+
+/* ---------- Smart Insights engine ---------- */
+function stats(s,target){
+  const pd=s.presentDates||[],a=s.history.length,p=pd.length,t=a+p;
+  const pct=t?p/t*100:null,T=target/100;
+  let can=null,need=0;
+  if(t){ if(pct>=target)can=Math.max(0,Math.floor(p/T-t+1e-9)); else need=Math.ceil((T*t-p)/(1-T)-1e-9); }
+  const all=[...s.history.map(d=>[d,1]),...pd.map(d=>[d,0])].sort((x,y)=>x[0]<y[0]?-1:1);
+  let streak=0;for(let i=all.length-1;i>=0&&all[i][1];i--)streak++;
+  const wd=[0,0,0,0,0,0,0];
+  s.history.forEach(d=>{const[y,m,dd]=d.split('-').map(Number);wd[new Date(y,m-1,dd).getDay()]++;});
+  const level=pct===null?'none':pct<target?'risk':pct<target+5?'warn':'good';
+  return{a,p,t,pct,can,need,streak,wd,level};
+}
+const fmt=p=>p===null?'—':p.toFixed(1)+'%';
+function download(name,rows){
+  const csv='\ufeff'+rows.map(r=>r.map(c=>`"${String(c).replace(/"/g,'""')}"`).join(',')).join('\n');
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download=name;a.click();
+}
+
+/* ---------- Login ---------- */
+function Login({onSuccess}){
+  const [u,setU]=useState(''),[p,setP]=useState(''),[err,setErr]=useState('');
+  async function go(){
+    setErr('');
+    try{
+      const res=await api.login(u,p),data=await res.json();
+      if(!res.ok)return setErr(data.message||'Login failed');
+      localStorage.setItem('token',data.token);onSuccess();
+    }catch{setErr('Server not responding.');}
+  }
+  return <div className="login"><div className="card">
+    <h2>Attendance Tracker</h2>
+    <input placeholder="Username" value={u} onChange={e=>setU(e.target.value)}/>
+    <input type="password" placeholder="Password" value={p} onChange={e=>setP(e.target.value)} onKeyDown={e=>e.key==='Enter'&&go()}/>
+    <button onClick={go}>Log In</button><div className="err">{err}</div>
+  </div></div>;
+}
+
+/* ---------- Dashboard: stats, chart, at-risk, exports ---------- */
+function Dashboard({students,target,onOpen}){
+  const rows=students.map(s=>({s,...stats(s,target)}));
+  const days=new Set(students.flatMap(s=>[...s.history,...(s.presentDates||[])])).size;
+  const rated=rows.filter(r=>r.pct!==null);
+  const avg=rated.length?rated.reduce((x,r)=>x+r.pct,0)/rated.length:null;
+  const risk=rows.filter(r=>r.level==='risk');
+  const exportSummary=()=>download('attendance-summary.csv',[['ID','Name','Present','Absent','Total','Attendance %'],
+    ...rows.map(r=>[r.s.student_id,r.s.name,r.p,r.a,r.t,r.pct===null?'':r.pct.toFixed(1)])]);
+  const exportLog=()=>download('attendance-log.csv',[['ID','Name','Date','Status'],
+    ...students.flatMap(s=>[...s.history.map(d=>[s.student_id,s.name,d,'Absent']),...(s.presentDates||[]).map(d=>[s.student_id,s.name,d,'Present'])]).sort((a,b)=>a[2]<b[2]?-1:1)]);
+  return <>
+    <div className="row" style={{justifyContent:'space-between'}}>
+      <h1>Dashboard</h1>
+      <div className="row noprint"><button className="ghost" onClick={exportSummary}>⬇ Summary CSV</button>
+      <button className="ghost" onClick={exportLog}>⬇ Full log CSV</button>
+      <button className="ghost" onClick={()=>window.print()}>🖨 Print</button></div>
     </div>
-
-    <!-- MAIN APP (hidden until logged in) -->
-    <div class="app-shell" id="appShell">
-
-        <div class="sidebar">
-            <div class="logo">Attendance Pro</div>
-            <div class="nav-item active" id="nav-dashboard" onclick="showView('dashboard')">📊 Dashboard</div>
-            <div class="nav-item" id="nav-attendance" onclick="showView('attendance')">📝 Attendance</div>
-            <div class="nav-item" id="nav-reports" onclick="showView('reports')">📈 Reports</div>
-            <div class="nav-item logout-item" onclick="logout()">🚪 Log Out</div>
-        </div>
-
-        <div class="main-content">
-            
-            <div id="dashboard" class="view-section active">
-                <h1>Dashboard Overview</h1>
-
-                <div class="card">
-                    <h2>Check Absentees by Date</h2>
-                    <input type="date" id="absenteeDate">
-                    <button class="btn-sync" style="display:inline-block; margin-bottom:0;" onclick="checkAbsentees()">Check</button>
-                    <ul id="absenteeList" style="margin-top:15px;"></ul>
-                </div>
-
-                <div class="card">
-                    <h2>Class List & Performance</h2>
-                    <button class="btn-sync" onclick="seedDatabase()">🔄 Sync Names (Update to Yugesh & Vara)</button>
-                    <table id="dashTable">
-                        <thead>
-                            <tr><th>ID</th><th>Name</th><th>Absences</th><th>Attendance %</th></tr>
-                        </thead>
-                        <tbody></tbody>
-                    </table>
-                </div>
-            </div>
-
-            <div id="attendance" class="view-section">
-                <h1>Mark Daily Attendance</h1>
-                <div class="card">
-                    <p>Today's Date: <strong id="currentDate"></strong></p>
-                    <table id="markTable">
-                        <thead>
-                            <tr><th>Name</th><th>Action</th></tr>
-                        </thead>
-                        <tbody></tbody>
-                    </table>
-                </div>
-            </div>
-
-            <div id="reports" class="view-section">
-                <h1>Student Reports</h1>
-                <div class="card">
-                    <h3 id="calName">Select a student from Dashboard to view History</h3>
-                    <div style="display:flex; align-items:center; gap:15px; margin-bottom:10px;">
-                        <button onclick="prevMonth()">◀ Prev</button>
-                        <strong id="calMonthLabel"></strong>
-                        <button onclick="nextMonth()">Next ▶</button>
-                    </div>
-                    <div class="calendar-grid" id="calendarGrid"></div>
-                    <p style="margin-top:20px; font-size: 0.9em; color: #666;">* Red indicates marked absent.</p>
-                </div>
-            </div>
-
-        </div>
+    <div className="grid4">
+      <div className="stat"><span>Students</span><b>{students.length}</b></div>
+      <div className="stat"><span>Class days recorded</span><b>{days}</b></div>
+      <div className="stat"><span>Average attendance</span><b>{fmt(avg)}</b></div>
+      <div className="stat"><span>Below {target}% (at risk)</span><b style={{color:risk.length?'var(--bad)':'inherit'}}>{risk.length}</b></div>
     </div>
+    <div className="card"><h3>Attendance by student</h3>
+      {rows.length===0&&<p className="muted">No students yet. Add some in the Students tab.</p>}
+      {rows.map(r=><div className="bar" key={r.s._id}>
+        <span className="n">{r.s.name}</span>
+        <div className="track"><div className={'fill '+r.level} style={{width:(r.pct||0)+'%'}}/></div>
+        <b style={{width:60}}>{fmt(r.pct)}</b></div>)}
+      <p className="muted" style={{fontSize:13}}>Green = safe · Amber = within 5% of the limit · Red = below {target}%</p>
+    </div>
+    {risk.length>0&&<div className="card"><h3>⚠ Low attendance warnings</h3>
+      {risk.map(r=><div className="insight" key={r.s._id}><b>{r.s.name}</b> is at {fmt(r.pct)}. Needs {r.need} classes in a row to reach {target}%.{' '}
+        <button className="link" onClick={()=>onOpen(r.s)}>View insights</button></div>)}</div>}
+    <div className="card"><h3>Class list</h3><div className="tablewrap"><table>
+      <thead><tr><th>ID</th><th>Name</th><th>Present</th><th>Absent</th><th>Attendance</th><th>Status</th></tr></thead>
+      <tbody>{rows.map(r=><tr key={r.s._id}><td>{r.s.student_id}</td>
+        <td><button className="link" onClick={()=>onOpen(r.s)}>{r.s.name}</button></td>
+        <td>{r.p}</td><td>{r.a}</td><td>{fmt(r.pct)}</td>
+        <td>{r.level!=='none'&&<span className={'pill '+r.level}>{r.level==='risk'?'At risk':r.level==='warn'?'Watch':'Good'}</span>}</td></tr>)}</tbody>
+    </table></div></div>
+  </>;
+}
 
-<script>
-    const today = new Date().toISOString().split('T')[0];
-    document.getElementById('currentDate').innerText = today;
+/* ---------- Attendance (any date, bulk mark) ---------- */
+function Attendance({students,reload,notify,onAuth}){
+  const [date,setDate]=useState(todayLocal());
+  const status=s=>s.history.includes(date)?'Absent':(s.presentDates||[]).includes(date)?'Present':null;
+  async function mark(s,st){
+    try{await api.mark(s._id,st,date);notify(`${st}: ${s.name}`);reload();}
+    catch(e){e instanceof AuthError?onAuth():notify('Could not save');}
+  }
+  async function allPresent(){
+    try{await api.bulk(date,students.map(s=>({id:s._id,status:status(s)||'Present'})));notify('Everyone unmarked is now Present');reload();}
+    catch(e){e instanceof AuthError?onAuth():notify('Could not save');}
+  }
+  return <>
+    <h1>Mark Attendance</h1>
+    <div className="card">
+      <div className="row"><label>Date <input type="date" value={date} onChange={e=>e.target.value&&setDate(e.target.value)}/></label>
+      <button className="ok" onClick={allPresent}>✔ Mark all unmarked as Present</button></div>
+      <div className="tablewrap"><table><thead><tr><th>Name</th><th>Status</th><th>Action</th></tr></thead>
+      <tbody>{students.map(s=>{const st=status(s);return <tr key={s._id}>
+        <td><b>{s.name}</b></td><td className="muted">{st||'Not marked'}</td>
+        <td><div className="row">
+          <button className={st==='Present'?'ok':'ghost'} onClick={()=>mark(s,'Present')}>Present</button>
+          <button className={st==='Absent'?'bad':'ghost'} onClick={()=>mark(s,'Absent')}>Absent</button></div></td></tr>;})}</tbody></table></div>
+      {students.length===0&&<p className="muted">No students yet. Add some in the Students tab.</p>}
+    </div>
+  </>;
+}
 
-    // ---------- AUTH ----------
+/* ---------- Students: add / delete ---------- */
+function Students({students,reload,notify,onAuth}){
+  const [id,setId]=useState(''),[name,setName]=useState('');
+  async function add(){
+    try{
+      const res=await api.add(id,name),d=await res.json();
+      if(!res.ok)return notify(d.message);
+      setId('');setName('');notify('Student added');reload();
+    }catch(e){e instanceof AuthError?onAuth():notify('Could not save');}
+  }
+  async function del(s){
+    if(!confirm(`Delete ${s.name} and all their attendance?`))return;
+    try{await api.del(s._id);notify('Deleted');reload();}catch(e){e instanceof AuthError?onAuth():notify('Could not delete');}
+  }
+  return <>
+    <h1>Students</h1>
+    <div className="card"><h3>Add a student</h3>
+      <div className="row"><input placeholder="ID (e.g. G0)" value={id} onChange={e=>setId(e.target.value)}/>
+      <input placeholder="Full name" value={name} onChange={e=>setName(e.target.value)} onKeyDown={e=>e.key==='Enter'&&add()}/>
+      <button onClick={add}>＋ Add</button></div></div>
+    <div className="card"><div className="tablewrap"><table><thead><tr><th>ID</th><th>Name</th><th></th></tr></thead>
+      <tbody>{students.map(s=><tr key={s._id}><td>{s.student_id}</td><td>{s.name}</td>
+        <td><button className="bad" onClick={()=>del(s)}>Delete</button></td></tr>)}</tbody></table></div></div>
+  </>;
+}
 
-    function checkLoggedIn() {
-        const token = localStorage.getItem('token');
-        if (token) {
-            document.getElementById('loginView').style.display = 'none';
-            document.getElementById('appShell').classList.add('active');
-            loadStudents();
-        }
-    }
+/* ---------- Insights: calendar + Attendance Coach ---------- */
+function Insights({students,target,selectedId,onSelect,notify}){
+  const now=new Date(),[m,setM]=useState(now.getMonth()),[y,setY]=useState(now.getFullYear());
+  const s=students.find(x=>x._id===selectedId);
+  const shift=d=>{const n=new Date(y,m+d,1);setM(n.getMonth());setY(n.getFullYear());};
+  const st=s&&stats(s,target);
+  const dim=new Date(y,m+1,0).getDate(),mm=String(m+1).padStart(2,'0');
+  const worst=st&&st.wd.indexOf(Math.max(...st.wd));
+  const msg=st&&`Dear Parent, ${s.name} has attended ${st.p} of ${st.t} classes (${fmt(st.pct)}), which is below the required ${target}%. They need to attend the next ${st.need} classes in a row to get back on track. Please help ensure regular attendance. Thank you.`;
+  return <>
+    <h1>Student Insights</h1>
+    <div className="card noprint"><select value={selectedId||''} onChange={e=>onSelect(e.target.value)}>
+      <option value="">Select a student…</option>{students.map(x=><option key={x._id} value={x._id}>{x.name}</option>)}</select></div>
+    {!s&&<p className="muted">Pick a student to see their insights.</p>}
+    {s&&<>
+    <div className="grid4">
+      <div className="stat"><span>Attendance</span><b>{fmt(st.pct)}</b></div>
+      <div className="stat"><span>Present / Absent</span><b>{st.p} / {st.a}</b></div>
+      <div className="stat"><span>Current present streak</span><b>{st.streak}</b></div>
+    </div>
+    <div className="card"><h3>🧠 Attendance Coach</h3>
+      {st.t===0&&<p className="muted">No attendance recorded yet.</p>}
+      {st.can!==null&&<div className="insight">✅ Safe-leave calculator: {s.name} can miss <b>{st.can}</b> more {st.can===1?'class':'classes'} and still stay at or above {target}%.</div>}
+      {st.pct!==null&&st.pct<target&&<div className="insight">⚠ Recovery plan: needs <b>{st.need}</b> classes in a row to climb back to {target}%.</div>}
+      {Math.max(...st.wd)>=2&&<div className="insight">📅 Pattern detected: most absences fall on <b>{WD[worst]}</b> ({st.wd[worst]} of {st.a}).</div>}
+      <div style={{marginTop:12}}><b>Absences by weekday</b>
+        {WD.map((d,i)=><div className="bar" key={d}><span className="n" style={{width:40}}>{d}</span>
+          <div className="track"><div className="fill risk" style={{width:(st.a?st.wd[i]/st.a*100:0)+'%'}}/></div><span>{st.wd[i]}</span></div>)}</div>
+      {st.pct!==null&&st.pct<target&&<div className="noprint"><button onClick={()=>navigator.clipboard.writeText(msg).then(()=>notify('Parent message copied'))}>📋 Copy message for parent</button>
+        <p className="muted" style={{fontSize:13}}>“{msg}”</p></div>}
+    </div>
+    <div className="card"><h3>Calendar</h3>
+      <div className="row noprint"><button className="ghost" onClick={()=>shift(-1)}>◀</button><b>{MONTHS[m]} {y}</b><button className="ghost" onClick={()=>shift(1)}>▶</button>
+      <button className="ghost" onClick={()=>window.print()}>🖨 Print</button></div>
+      <div className="cal">{Array.from({length:dim},(_,i)=>{const d=`${y}-${mm}-${String(i+1).padStart(2,'0')}`;
+        return <div key={i} className={'day '+(s.history.includes(d)?'a':(s.presentDates||[]).includes(d)?'p':'')}>{i+1}</div>;})}</div>
+      <p className="muted" style={{fontSize:13}}>Red = absent · Green = present</p></div></>}
+  </>;
+}
 
-    async function login() {
-        const username = document.getElementById('loginUsername').value;
-        const password = document.getElementById('loginPassword').value;
-        const errorBox = document.getElementById('loginError');
-        errorBox.innerText = '';
-
-        try {
-            const res = await fetch('/api/login', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ username, password })
-            });
-            const data = await res.json();
-
-            if (!res.ok) {
-                errorBox.innerText = data.message || 'Login failed';
-                return;
-            }
-
-            localStorage.setItem('token', data.token);
-            document.getElementById('loginView').style.display = 'none';
-            document.getElementById('appShell').classList.add('active');
-            loadStudents();
-        } catch (err) {
-            errorBox.innerText = 'Server not responding.';
-        }
-    }
-
-    function logout() {
-        localStorage.removeItem('token');
-        document.getElementById('appShell').classList.remove('active');
-        document.getElementById('loginView').style.display = 'flex';
-        document.getElementById('loginUsername').value = '';
-        document.getElementById('loginPassword').value = '';
-    }
-
-    async function authFetch(url, options = {}) {
-        const token = localStorage.getItem('token');
-        const headers = { ...(options.headers || {}), Authorization: `Bearer ${token}` };
-        const res = await fetch(url, { ...options, headers });
-
-        if (res.status === 401) {
-            logout();
-            throw new Error('Session expired, please log in again.');
-        }
-        return res;
-    }
-
-    // ---------- APP ----------
-
-    function showView(viewId) {
-        document.querySelectorAll('.view-section').forEach(s => s.classList.remove('active'));
-        document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
-        
-        document.getElementById(viewId).classList.add('active');
-        document.getElementById('nav-' + viewId).classList.add('active');
-        
-        if (viewId !== 'reports') loadStudents(); 
-    }
-
-    async function seedDatabase() {
-        try {
-            const res = await fetch('/api/seed', { method: 'POST' });
-            const data = await res.json();
-            alert("Success: " + data.message);
-            loadStudents();
-        } catch (err) {
-            alert("Error: Server not responding.");
-        }
-    }
-
-    async function checkAbsentees() {
-        const date = document.getElementById('absenteeDate').value;
-        const list = document.getElementById('absenteeList');
-        list.innerHTML = '';
-
-        if (!date) { alert('Pick a date first.'); return; }
-
-        try {
-            const res = await authFetch(`/api/absentees?date=${date}`);
-            const absentees = await res.json();
-
-            if (absentees.length === 0) {
-                list.innerHTML = '<li>No absentees on this date 🎉</li>';
-                return;
-            }
-            list.innerHTML = absentees.map(s => `<li>${s.name} (${s.student_id})</li>`).join('');
-        } catch (err) {
-            list.innerHTML = '<li>Error checking absentees.</li>';
-        }
-    }
-
-    async function loadStudents() {
-        try {
-            const res = await authFetch('/api/students');
-            const students = await res.json();
-            
-            const dBody = document.querySelector('#dashTable tbody');
-            dBody.innerHTML = students.map(s => {
-                const pct = (((30 - s.total_absences) / 30) * 100).toFixed(1);
-                const historyJSON = JSON.stringify(s.history);
-                return `<tr>
-                    <td>${s.student_id}</td>
-                    <td><button style="color:blue; background:none; border:none; text-decoration:underline; cursor:pointer; font-weight:bold;" 
-                        onclick='viewReport("${s.name}", ${historyJSON})'>${s.name}</button></td>
-                    <td>${s.total_absences}</td>
-                    <td>${pct}%</td>
-                </tr>`;
-            }).join('');
-
-            const aBody = document.querySelector('#markTable tbody');
-            aBody.innerHTML = students.map(s => `
-                <tr>
-                    <td><strong>${s.name}</strong></td>
-                    <td>
-                        <button class="btn-p" onclick="mark('${s._id}', 'Present')">Present</button>
-                        <button class="btn-a" onclick="mark('${s._id}', 'Absent')">Absent</button>
-                    </td>
-                </tr>
-            `).join('');
-        } catch (err) {
-            console.error("Fetch error:", err);
-        }
-    }
-
-    async function mark(id, status) {
-        await authFetch('/api/attendance', {
-            method: 'POST',
-            headers: {'Content-Type': 'application/json'},
-            body: JSON.stringify({ id, status, date: today })
-        });
-        alert(`${status} recorded!`);
-        loadStudents();
-    }
-
-    // ---------- REPORTS CALENDAR ----------
-
-    let currentViewName = null;
-    let currentViewHistory = [];
-    let currentViewMonth = new Date().getMonth();
-    let currentViewYear = new Date().getFullYear();
-
-    const MONTH_NAMES = ["January","February","March","April","May","June",
-                          "July","August","September","October","November","December"];
-
-    function viewReport(name, history) {
-        document.querySelectorAll('.view-section').forEach(s => s.classList.remove('active'));
-        document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
-        document.getElementById('reports').classList.add('active');
-        document.getElementById('nav-reports').classList.add('active');
-
-        currentViewName = name;
-        currentViewHistory = history;
-        currentViewMonth = new Date().getMonth();
-        currentViewYear = new Date().getFullYear();
-
-        document.getElementById('calName').innerText = "Absence History: " + name;
-        renderCalendar();
-    }
-
-    function renderCalendar() {
-        document.getElementById('calMonthLabel').innerText =
-            `${MONTH_NAMES[currentViewMonth]} ${currentViewYear}`;
-
-        const daysInMonth = new Date(currentViewYear, currentViewMonth + 1, 0).getDate();
-        const monthStr = (currentViewMonth + 1).toString().padStart(2, '0');
-
-        const grid = document.getElementById('calendarGrid');
-        grid.innerHTML = '';
-
-        for (let i = 1; i <= daysInMonth; i++) {
-            const dayStr = i.toString().padStart(2, '0');
-            const dateToCheck = `${currentViewYear}-${monthStr}-${dayStr}`;
-            const isAbsent = currentViewHistory.includes(dateToCheck);
-            grid.innerHTML += `<div class="cal-day ${isAbsent ? 'absent' : ''}">${i}</div>`;
-        }
-    }
-
-    function prevMonth() {
-        if (!currentViewName) return;
-        currentViewMonth--;
-        if (currentViewMonth < 0) { currentViewMonth = 11; currentViewYear--; }
-        renderCalendar();
-    }
-
-    function nextMonth() {
-        if (!currentViewName) return;
-        currentViewMonth++;
-        if (currentViewMonth > 11) { currentViewMonth = 0; currentViewYear++; }
-        renderCalendar();
-    }
-
-    checkLoggedIn();
+/* ---------- App ---------- */
+const NAV=[['dashboard','📊 Dashboard'],['attendance','📝 Attendance'],['students','👥 Students'],['insights','🧠 Insights']];
+function App(){
+  const [logged,setLogged]=useState(!!localStorage.getItem('token'));
+  const [view,setView]=useState('dashboard'),[students,setStudents]=useState([]),[sel,setSel]=useState('');
+  const [target,setTarget]=useState(+localStorage.getItem('target')||75);
+  const [dark,setDark]=useState(localStorage.getItem('dark')==='1');
+  const [toast,setToast]=useState('');
+  useEffect(()=>{document.documentElement.dataset.theme=dark?'dark':'light';localStorage.setItem('dark',dark?'1':'0');},[dark]);
+  useEffect(()=>{localStorage.setItem('target',target);},[target]);
+  const notify=useCallback(m=>{setToast(m);setTimeout(()=>setToast(''),2200);},[]);
+  const logout=useCallback(()=>{localStorage.removeItem('token');setLogged(false);setView('dashboard');},[]);
+  const reload=useCallback(async()=>{
+    try{setStudents(await api.students());}catch(e){if(e instanceof AuthError)logout();else console.error(e);}
+  },[logout]);
+  useEffect(()=>{if(logged)reload();},[logged,view,reload]);
+  if(!logged)return <Login onSuccess={()=>setLogged(true)}/>;
+  const open=s=>{setSel(s._id);setView('insights');};
+  return <div className="app">
+    <aside className="side">
+      <div className="logo">📋 Attendance Pro</div>
+      {NAV.map(([id,l])=><div key={id} className={'nav '+(view===id?'on':'')} onClick={()=>setView(id)}>{l}</div>)}
+      <div className="spacer"/>
+      <div className="nav" style={{fontSize:13}}>Target&nbsp;
+        <select value={target} onChange={e=>setTarget(+e.target.value)}>{[60,65,70,75,80,85,90].map(v=><option key={v} value={v}>{v}%</option>)}</select></div>
+      <div className="nav" onClick={()=>setDark(!dark)}>{dark?'☀ Light mode':'🌙 Dark mode'}</div>
+      <div className="nav" style={{color:'#ff8fa3'}} onClick={logout}>🚪 Log Out</div>
+    </aside>
+    <main className="main">
+      {view==='dashboard'&&<Dashboard students={students} target={target} onOpen={open}/>}
+      {view==='attendance'&&<Attendance students={students} reload={reload} notify={notify} onAuth={logout}/>}
+      {view==='students'&&<Students students={students} reload={reload} notify={notify} onAuth={logout}/>}
+      {view==='insights'&&<Insights students={students} target={target} selectedId={sel} onSelect={setSel} notify={notify}/>}
+    </main>
+    {toast&&<div className="toast">{toast}</div>}
+  </div>;
+}
+ReactDOM.createRoot(document.getElementById('root')).render(<App/>);
 </script>
 </body>
 </html>
