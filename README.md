@@ -1,55 +1,99 @@
-# 📋 Attendance Pro
+# Attendance Pro - Student Attendance Tracker
 
-A full-stack student attendance management system with an **Attendance Coach** that tells teachers who is at risk and how to recover.
-
-**Live demo:** _add your Render link here_
-
-## Features
-- Secure login (JWT + bcrypt-hashed passwords), protected API routes
-- Add and delete students; mark Present/Absent for any date; bulk "mark all present"
-- Dashboard with stats, attendance bar chart and low-attendance warnings
-- **Attendance Coach** (per student):
-  - Safe-leave calculator: how many more classes can be missed and stay above the target %
-  - Recovery plan: consecutive classes needed to get back to the target
-  - Weekday pattern detection (e.g. frequent Monday absences)
-  - One-click parent message
-- Export Summary and Full-log CSV (opens in Excel), printable reports
-- Dark mode, adjustable target %, mobile-friendly layout
-
-## Tech stack
-React 18 · Node.js · Express 5 · MongoDB + Mongoose · JWT · bcryptjs
+A full-stack web application that helps teachers record daily attendance, track each student's percentage, and spot students at risk of falling below the required attendance target.
 
 ## Screenshots
-_Add 3-4 screenshots here: Dashboard, Attendance, Insights, dark mode._
 
-## Run locally
-```bash
-git clone <your-repo-url>
-cd <repo>
-npm install
-cp .env.example .env     # then edit JWT_SECRET
-node server.js           # open http://localhost:3000
-```
-Create the first account once (works only while no user exists):
-```bash
-curl -X POST http://localhost:3000/api/setup -H "Content-Type: application/json" \
-  -d '{"username":"teacher","password":"yourpassword"}'
-```
+### Dashboard
 
-## API overview
-| Method | Route | Purpose |
-|---|---|---|
-| POST | /api/login | Get a JWT |
-| GET/POST | /api/students | List / add students |
-| DELETE | /api/students/:id | Remove a student |
-| POST | /api/attendance | Mark one student for a date |
-| POST | /api/attendance/bulk | Mark many students |
-| GET | /api/absentees?date= | Who was absent on a date |
+<img width="1592" height="836" alt="dashboard" src="https://github.com/user-attachments/assets/f6fef0ee-e1f8-4ebb-a6d1-60837933d000" />
 
-## How the Coach works
-With P present and T total recorded days, target ratio R:
-- Safe leave = floor(P / R − T)
-- Recovery = ceil((R·T − P) / (1 − R))
 
-## Future ideas
-QR-code check-in, parent email alerts, multiple classes/teachers.
+### Mark Attendance
+
+<img width="1563" height="798" alt="attendance" src="https://github.com/user-attachments/assets/c58f53b7-c1f9-489a-b712-6faf5b2d9cd9" />
+
+
+### Manage Students
+
+<img width="1567" height="811" alt="students" src="https://github.com/user-attachments/assets/90170910-1a07-48f1-8f51-21110e5384c8" />
+
+
+### Student Insights
+
+<img width="1551" height="822" alt="insights" src="https://github.com/user-attachments/assets/9a3e118e-3494-48dd-9335-e4faa9beb67f" />
+
+
+## Features
+
+- **Secure teacher login** using JWT authentication, with passwords hashed using bcrypt
+- **Dashboard** showing total students, class days recorded, average attendance and the number of students below the target
+- **Attendance by student** with colour-coded progress bars (green = safe, amber = close to the limit, red = below target)
+- **Low attendance warnings** for students who fall under the target percentage
+- **Mark attendance** for any date with Present / Absent buttons, plus a "Mark all unmarked as Present" shortcut
+- **Student management**: add students with an ID and name, or delete them
+- **Student insights** with attendance percentage, present/absent count, current present streak and absences by weekday
+- **Safe-leave calculator** that shows how many more classes a student can miss and still stay above the target
+- **Adjustable target** attendance percentage
+- **Export** the summary or the full attendance log as CSV, and print reports
+- **Dark mode**
+
+## Tech Stack
+
+| Layer | Technologies |
+|-------|--------------|
+| Front end | HTML, CSS, JavaScript |
+| Back end | Node.js, Express.js |
+| Database | MongoDB with Mongoose |
+| Authentication | JSON Web Tokens (JWT), bcryptjs |
+| Other | CORS, dotenv, Git, GitHub |
+
+## Getting Started
+
+### Prerequisites
+
+- Node.js (v18 or later)
+- MongoDB running locally, or a MongoDB Atlas connection string
+
+### Installation
+
+1. Clone the repository:
+   ```bash
+   git clone https://github.com/yugeshvardhan/YOUR-REPO-NAME.git
+   cd YOUR-REPO-NAME
+   ```
+
+2. Install dependencies:
+   ```bash
+   npm install
+   ```
+
+3. Create a `.env` file in the project root, using `.env.example` as a guide:
+   ```
+   MONGO_URI=mongodb://localhost:27017/attendanceDB
+   JWT_SECRET=your_secret_key_here
+   PORT=3000
+   ```
+
+4. Start the server:
+   ```bash
+   npm start
+   ```
+
+5. Open `http://localhost:3000` in your browser.
+
+## Security Notes
+
+- Passwords are never stored in plain text; they are hashed with bcrypt.
+- Secrets are kept in the `.env` file, which is excluded from the repository through `.gitignore`.
+
+## Future Improvements
+
+- Role-based access for admins and teachers
+- Email alerts for students with low attendance
+- Deploy the app online with a live demo link
+
+## Author
+
+**Krishnaparthi Yugesh Vardhan**
+[LinkedIn](https://linkedin.com/in/yugesh-vardhan) | [GitHub](https://github.com/yugeshvardhan) | yugeshvardhan32@gmail.com
